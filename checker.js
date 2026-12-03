@@ -46,7 +46,7 @@ const WorksheetChecker = (() => {
       }
       const match = questionLine.exec(row);
       if (match) {
-        current = { id: tidyId(match[1]), stem: '', options: [], printed: [] };
+        current = { id: tidyId(match[1]), stem: '', options: [], printed: [], figures: [] };
         questions.push(current);
         readQuestionText(current, match[2]);
       } else if (styledHeading || /^(?:section|part)\s+[A-Z0-9]+\b/i.test(row)) {
@@ -64,6 +64,10 @@ const WorksheetChecker = (() => {
   }
 
   function readQuestionText(question, text) {
+    text = text.replace(/\u0002(\d+)\u0003/g, (_, index) => {
+      question.figures.push(Number(index));
+      return ' ';
+    }).trim();
     const chunks = text.split(/\s+(?=[A-H][.)]\s+)/i);
     for (let chunk of chunks) {
       const printed = inlineAnswer.exec(chunk);
@@ -225,7 +229,7 @@ const WorksheetChecker = (() => {
     const { questions, keys, notices } = parse(lines);
     const duplicate = new Set(questions.filter((q, i) => questions.findIndex(peer => peer.id === q.id) !== i).map(q => q.id));
     const rows = questions.map(question => {
-      const expected = solve(question.stem);
+      const expected = question.figures.length ? null : solve(question.stem);
       const answers = keys.get(question.id) ?? [];
       const uniqueOptions = new Set(question.options.map(choice => choice.label)).size === question.options.length;
       const choices = uniqueOptions && question.options.length >= 2 ? question.options : [];
@@ -263,7 +267,7 @@ const WorksheetChecker = (() => {
       }
       const candidates = choices.filter(choice => surfaceCue(choice.text));
       const cue = matching.length === 1 && candidates.length === 1 && candidates[0] === matching[0] ? candidates[0] : null;
-      return { question, keyStatus, reason, findings, cue };
+      return { question, keyStatus, reason, findings, cue, answerKey: raw };
     });
 
     let run = [];

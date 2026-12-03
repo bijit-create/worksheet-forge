@@ -20,11 +20,12 @@ The sample report shows three answer giveaways, one wrong key, and a question th
 
 - **Wrong keys.** It computes supported integer arithmetic and single-variable polynomial expressions exactly. It accepts equivalent coefficient orderings. For choice questions it compares the keyed choice with the computed answer.
 - **Answer giveaways.** It finds explicit answer labels in the learner section and reproduces a specific cue across a run of at least three choice items. If selecting the sole three-term option containing a minus sign always works, it shows the selected choice on each affected question.
-- **Coverage.** It counts recognized questions and identifies keys that need review. Word problems, diagrams, complex equations, and unsupported notation need a subject reviewer. The current rules cover a small, explicit set of defects.
+- **Triangle diagrams.** Upload [the triangle sample](geometry-sample.docx) and choose **Check triangle diagrams**. The local OCR model reads angle labels in embedded PNG or JPEG figures. The checker uses the triangle angle sum to flag a likely wrong key or an answer printed in the drawing. Confirm the label placement before changing a key. The first run loads about 6 MB of model and runtime files from this site. Processing stays in your browser.
+- **Coverage.** The diagram check handles a single embedded image for a written-response question about a triangle with two numerical angle labels and a letter for the missing angle. It examines up to 12 such diagrams per upload. Other diagrams, word problems, complex equations, and unsupported notation need a subject reviewer. The diagram check is available on the hosted site or when the files are served locally over HTTP.
 
 Run the checker regression tests from this folder.
 
-    node --test checker.test.js
+    node --test checker.test.js triangle-vision.test.js
 
 ## Teacher pilot
 

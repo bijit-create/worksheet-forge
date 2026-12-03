@@ -18,10 +18,11 @@ h3 { font-size:1.05rem; line-height:1.4; }
 .file-label { display:block; margin-top:15px; font-weight:650; font-size:.89rem; }
 input { width:100%; display:block; margin-top:6px; font:inherit; font-size:.88rem; color:var(--muted); }
 input::file-selector-button { padding:8px 10px; margin-right:6px; border:1px solid var(--green); border-radius:7px; color:white; background:var(--green); font:inherit; font-weight:650; cursor:pointer; }
-input:focus-visible,summary:focus-visible,a:focus-visible { outline:3px solid #48846f; outline-offset:3px; }
+input:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #48846f; outline-offset:3px; }
 a { color:var(--green); text-underline-offset:3px; }
 .privacy,#status { color:var(--muted); overflow-wrap:anywhere; }
 .privacy { font-size:.85rem; margin:8px 0 12px; }
+.geometry-sample { display:block; margin-top:4px; }
 #status { margin-top:5px; }
 details { margin-top:15px; padding-top:12px; border-top:1px solid var(--line); }
 summary { cursor:pointer; font-weight:650; }
@@ -30,6 +31,10 @@ details p { color:var(--muted); margin-top:8px; font-size:.91rem; }
 .error { background:#fceeea; color:var(--red); }
 .notices { background:#fff3dc; color:var(--amber); }
 .notices ul { margin:0; padding-left:20px; }
+.vision { margin-top:16px; border:1px solid var(--line); border-radius:8px; padding:12px; }
+.vision button { color:#fff; background:var(--green); border:0; border-radius:7px; padding:8px 10px; font:inherit; font-weight:650; cursor:pointer; }
+.vision button:disabled { opacity:.62; cursor:default; }
+.vision p { margin-top:6px; color:var(--muted); font-size:.88rem; }
 .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:16px; }
 .metrics div { background:#edf4ec; padding:10px; border-radius:8px; }
 .metrics dt { color:var(--muted); font-size:.83rem; line-height:1.25; }
@@ -39,6 +44,7 @@ details p { color:var(--muted); margin-top:8px; font-size:.91rem; }
 .finding.key { border-left-color:var(--red); }
 .finding.review { border-left-color:#75857e; }
 .finding p { margin-top:5px; }
+.diagram-preview { display:block; width:min(100%,380px); height:auto; margin-top:10px; border:1px solid var(--line); border-radius:6px; }
 .stem { color:var(--muted); }
 .empty { background:#edf4ec; border-radius:8px; padding:12px; }
 #items { margin:10px 0 0; padding:0; list-style:none; }

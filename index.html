@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="docx.js"></script>
   <script defer src="checker.js"></script>
+  <script defer src="triangle-vision.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -24,10 +25,11 @@
         <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="format">
         <p class="privacy">The file stays in this browser.</p>
         <a href="algebra-sample.docx" download>Download the sample worksheet</a>
+        <a class="geometry-sample" href="geometry-sample.docx" download>Download the triangle sample</a>
         <details id="format">
           <summary>Supported Word format</summary>
           <p>Use editable text and numbered questions, such as <strong>1.</strong> or <strong>B1.</strong> Label choice lines <strong>A.</strong>, <strong>B.</strong>, and so on. Put numbered answers under an <strong>Answer Key</strong> heading in the same file.</p>
-          <p>Key checks cover integer arithmetic and single-variable polynomials. Review diagrams, word problems, and unsupported formats by hand.</p>
+          <p>Key checks cover integer arithmetic and single-variable polynomials. A local vision check supports simple triangle angle diagrams. Review other diagrams, word problems, and unsupported formats by hand.</p>
         </details>
       </section>
       <section class="report" aria-labelledby="report-title" aria-busy="false">
@@ -37,6 +39,10 @@
         </div>
         <div id="error" class="error" role="alert" hidden></div>
         <div id="results" hidden>
+          <div class="vision" id="vision" hidden>
+            <button type="button" id="scan-diagrams">Check triangle diagrams</button>
+            <p id="vision-status" role="status"></p>
+          </div>
           <dl class="metrics" aria-label="Report totals">
             <div><dt>Answer giveaways</dt><dd id="leak-count">0</dd></div>
             <div><dt>Wrong keys</dt><dd id="key-count">0</dd></div>

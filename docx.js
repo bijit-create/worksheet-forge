@@ -4,6 +4,8 @@ const WordWorksheet = (() => {
   const limit = 12 * 1024 * 1024;
   const word = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   const math = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+  const drawing = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const relationship = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const first = (parent, name, ns = word) => parent?.getElementsByTagNameNS(ns, name)[0];
   const val = (node, name = 'val') => node?.getAttributeNS(word, name);
 
@@ -50,7 +52,7 @@ const WordWorksheet = (() => {
       const next = offset + 46 + nameLength + u16(offset + 30) + u16(offset + 32);
       if (next > directoryEnd) throw new Error('The Word archive is damaged.');
       const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
-      if (name === 'word/document.xml' || name === 'word/numbering.xml') {
+      if (/^word\/(?:document\.xml|numbering\.xml|_rels\/document\.xml\.rels|media\/[^/]+\.(?:png|jpe?g))$/i.test(name)) {
         const start = u32(offset + 42);
         const method = u16(offset + 10);
         const packed = u32(offset + 20);
@@ -64,7 +66,7 @@ const WordWorksheet = (() => {
           throw new Error('The Word archive is damaged.');
         }
         const contents = bytes.subarray(data, data + packed);
-        entries.set(name, decoder.decode(method === 8 ? await inflate(contents, length) : contents));
+        entries.set(name, () => method === 8 ? inflate(contents, length) : contents);
       }
       offset = next;
     }
@@ -79,31 +81,37 @@ const WordWorksheet = (() => {
     return tree;
   }
 
-  function asText(node) {
+  function asText(node, figure) {
+    if (!node) return '';
     if (node.namespaceURI === word) {
       if (node.localName === 't') return node.textContent;
       if (node.localName === 'tab') return '\t';
       if (['br', 'cr'].includes(node.localName)) return '\n';
       if (['del', 'moveFrom', 'pPr', 'rPr'].includes(node.localName)) return '';
-      if (['drawing', 'pict', 'object'].includes(node.localName)) return ' [image or object] ';
+      if (node.localName === 'drawing') {
+        const blips = [...node.getElementsByTagNameNS(drawing, 'blip')];
+        const blip = blips.length === 1 ? blips[0] : undefined;
+        return figure(blip?.getAttributeNS(relationship, 'embed'));
+      }
+      if (['pict', 'object'].includes(node.localName)) return ' [image or object] ';
       if (node.localName === 'r' && val(first(node, 'vertAlign')) === 'superscript') {
-        return '^(' + [...node.children].map(asText).join('') + ')';
+        return '^(' + [...node.children].map(child => asText(child, figure)).join('') + ')';
       }
     }
     if (node.namespaceURI === math) {
       if (node.localName === 't') return node.textContent;
       if (node.localName === 'sSup') {
-        return '(' + asText(first(node, 'e', math)) + ')^(' + asText(first(node, 'sup', math)) + ')';
+        return '(' + asText(first(node, 'e', math), figure) + ')^(' + asText(first(node, 'sup', math), figure) + ')';
       }
       if (node.localName === 'd') {
         const expressions = [...node.children].filter(child => child.localName === 'e');
-        return expressions.length === 1 ? '(' + asText(expressions[0]) + ')' : ' [complex equation] ';
+        return expressions.length === 1 ? '(' + asText(expressions[0], figure) + ')' : ' [complex equation] ';
       }
       if (['f', 'rad', 'nary', 'm', 'eqArr', 'sSub', 'sSubSup', 'func', 'limLow'].includes(node.localName)) {
         return ' [complex equation] ';
       }
     }
-    return [...node.children].map(asText).join('');
+    return [...node.children].map(child => asText(child, figure)).join('');
   }
 
   function numbering(source) {
@@ -123,11 +131,31 @@ const WordWorksheet = (() => {
 
   async function read(file) {
     const entries = await wordParts(file);
-    const body = first(xml(entries.get('word/document.xml')), 'body');
+    const decoder = new TextDecoder();
+    const part = async name => entries.has(name) ? decoder.decode(await entries.get(name)()) : '';
+    const body = first(xml(await part('word/document.xml')), 'body');
     if (!body) throw new Error('This document has no readable Word body.');
-    const numbers = numbering(entries.get('word/numbering.xml'));
+    const numbers = numbering(await part('word/numbering.xml'));
+    const source = await part('word/_rels/document.xml.rels');
+    const targets = new Map();
+    if (source) {
+      const nodes = xml(source).getElementsByTagNameNS('http://schemas.openxmlformats.org/package/2006/relationships', 'Relationship');
+      for (const node of nodes) {
+        const target = node.getAttribute('Target') ?? '';
+        if (!node.getAttribute('Type')?.endsWith('/image') || node.getAttribute('TargetMode') === 'External') continue;
+        const name = target.startsWith('/word/media/') ? target.slice(1) : 'word/' + target;
+        if (entries.has(name) && /^word\/media\//.test(name)) targets.set(node.getAttribute('Id'), name);
+      }
+    }
+    const images = [];
+    function figure(id) {
+      const name = targets.get(id);
+      if (!name) return ' [image or object] ';
+      images.push(name);
+      return ' \u0002' + (images.length - 1) + '\u0003 ';
+    }
     function paragraph(node) {
-      const text = asText(node).trim();
+      const text = asText(node, figure).trim();
       const properties = first(node, 'pPr');
       const style = val(first(properties, 'pStyle')) ?? '';
       if (text && /^(?:heading|title|subtitle)/i.test(style)) return '\u0001' + text;
@@ -157,7 +185,13 @@ const WordWorksheet = (() => {
     }
     const lines = [...body.children].flatMap(block).map(line => line.trim()).filter(Boolean);
     if (!lines.length) throw new Error('No text was found in the Word body. Use a worksheet with editable text.');
-    return lines;
+    async function readImage(index) {
+      const name = images[index];
+      if (!name) throw new Error('The embedded diagram is unavailable.');
+      const mime = /\.png$/i.test(name) ? 'image/png' : 'image/jpeg';
+      return new Blob([await entries.get(name)()], { type: mime });
+    }
+    return { lines, readImage };
   }
 
   return { read };
