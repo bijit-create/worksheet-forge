@@ -8,6 +8,14 @@ Open the [live checker](https://bijit-create.github.io/worksheet-forge/) in a re
 
 Use editable Word text. Put a number or ID such as **B1.** before each prompt, label choice lines **A.**, **B.**, and so on, and put the numbered answers under **Answer Key** in the same document. The reader handles ordinary paragraphs, basic decimal lists, and simple rows with the question ID in the first table cell.
 
+## Screenshots
+
+The sample report shows three answer giveaways, one wrong key, and a question that needs teacher review.
+
+![Worksheet Forge sample report showing a wrong algebra key and three answer giveaways](screenshots/sample-report.png)
+
+![Worksheet Forge upload screen with a Word file picker and a sample worksheet download](screenshots/upload-screen.png)
+
 ## What the report checks
 
 - **Wrong keys.** It computes supported integer arithmetic and single-variable polynomial expressions exactly. It accepts equivalent coefficient orderings. For choice questions it compares the keyed choice with the computed answer.
