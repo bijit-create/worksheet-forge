@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a Word maths worksheet for answer giveaways and wrong answer keys. Files stay in your browser.">
+  <title>Worksheet Forge · Check a Word worksheet</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docx.js"></script>
+  <script defer src="checker.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap masthead"><strong>Worksheet Forge</strong><span>Maths worksheet checker</span></div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Check a Word worksheet</h1>
+      <p>Find questions that give away the answer and check the key against the maths.</p>
+    </div>
+    <div class="workspace">
+      <section class="intake" aria-labelledby="upload-title">
+        <h2 id="upload-title">Choose a worksheet</h2>
+        <label class="file-label" for="file">Word worksheet (.docx)</label>
+        <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="format">
+        <p class="privacy">The file stays in this browser.</p>
+        <a href="algebra-sample.docx" download>Download the sample worksheet</a>
+        <details id="format">
+          <summary>Supported Word format</summary>
+          <p>Use editable text and numbered questions, such as <strong>1.</strong> or <strong>B1.</strong> Label choice lines <strong>A.</strong>, <strong>B.</strong>, and so on. Put numbered answers under an <strong>Answer Key</strong> heading in the same file.</p>
+          <p>Key checks cover integer arithmetic and single-variable polynomials. Review diagrams, word problems, and unsupported formats by hand.</p>
+        </details>
+      </section>
+      <section class="report" aria-labelledby="report-title" aria-busy="false">
+        <div class="report-header">
+          <h2 id="report-title">Review report</h2>
+          <p id="status" role="status" aria-live="polite">Choose a Word file to see findings by question.</p>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div id="results" hidden>
+          <dl class="metrics" aria-label="Report totals">
+            <div><dt>Answer giveaways</dt><dd id="leak-count">0</dd></div>
+            <div><dt>Wrong keys</dt><dd id="key-count">0</dd></div>
+            <div><dt>Keys unchecked</dt><dd id="unchecked-count">0</dd></div>
+          </dl>
+          <div id="notices" class="notices" hidden></div>
+          <div id="findings"></div>
+          <details id="coverage">
+            <summary>Review all recognized questions</summary>
+            <ol id="items"></ol>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
